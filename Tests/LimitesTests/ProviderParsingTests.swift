@@ -31,6 +31,20 @@ private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: 
         #expect(windows[1].resetsAt == date(2026, 9, 15, 1))
     }
 
+    @Test func readsWindowsWithElapsedTimeSegment() {
+        // Since Claude Code 2.1.346 /usage adds "8m of 5h" and "day 4 of 7" before the reset.
+        let output = """
+        Current session: 2% used · 8m of 5h · resets Sep 14 at 7:30pm (America/New_York)
+        Current week (all models): 53% used · day 4 of 7 · resets Sep 15 at 1am (America/New_York)
+        """
+        let windows = ClaudeProvider.parse(output, now: now)
+
+        #expect(windows.map(\.title) == ["5-hour window", "Week"])
+        #expect(windows.map(\.usedPercent) == [2, 53])
+        #expect(windows[0].resetsAt == date(2026, 9, 14, 19, 30))
+        #expect(windows[1].resetsAt == date(2026, 9, 15, 1))
+    }
+
     @Test func ignoresOutputWithoutWindows() {
         #expect(ClaudeProvider.parse("Please run /login", now: now).isEmpty)
     }

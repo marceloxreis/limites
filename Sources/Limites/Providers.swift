@@ -47,7 +47,7 @@ enum ClaudeProvider {
     }
 
     static func parse(_ text: String, now: Date = .now) -> [UsageWindow] {
-        let pattern = #"^\s*(Current [^:]+):\s*(\d+(?:\.\d+)?)%\s*used(?:\s*·\s*resets\s+(.+?))?\s*$"#
+        let pattern = #"^\s*(Current [^:]+):\s*(\d+(?:\.\d+)?)%\s*used(?:\s*·(?!\s*resets\b)[^·\n]*)*(?:\s*·\s*resets\s+(.+?))?\s*$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines, .caseInsensitive]) else { return [] }
         let ns = text as NSString
         return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap { match in
